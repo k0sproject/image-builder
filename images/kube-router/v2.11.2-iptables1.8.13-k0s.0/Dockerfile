@@ -1,13 +1,14 @@
 ARG \
-  KUBE_ROUTER_VERSION=v2.11.1 \
-  KUBE_ROUTER_REVISION=61066dc66a535f94761f447a90874d0a6839d0d3 \
-  # https://github.com/cloudnativelabs/kube-router/blob/v2.11.1/Makefile#L40 (v4.8.0)
+  KUBE_ROUTER_VERSION=v2.11.2 \
+  KUBE_ROUTER_REVISION=bcb6c7afa7d4e1e2efa0120da887b34a54fceac9 \
+  # https://github.com/cloudnativelabs/kube-router/blob/v2.11.2/Makefile#L40 (v4.8.0)
   GOBGP_REVISION=10495227d00666041c98244088b73fa80a59f86c \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a \
-  BUILDER_IMAGE=docker.io/library/golang:1.26.10-alpine3.24@sha256:5cb67f19c5e7994dcb80c074f7cfca8aeeada45bbdca035f73df269cefdcce61 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 \
   IPTABLES_VERSION=1.8.13 \
   IPTABLES_HASH=1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99 \
-  IPTABLES_WRAPPER_REVISION=bfef9e5087a198b50a4124bb9ce9d2c7c99025dd \
+  # https://github.com/kubernetes-sigs/iptables-wrappers/releases/tag/iptables-wrapper-v4
+  IPTABLES_WRAPPER_REVISION=2deed57c5147181fb072cbe684121438cd1b4b8e \
   IPSET_VERSION=7.24 \
   IPSET_HASH=fbe3424dff222c1cb5e5c34d38b64524b2217ce80226c14fdcbb13b29ea36112
 
@@ -35,7 +36,9 @@ FROM build-base AS build-kube-router
 
 ARG KUBE_ROUTER_REVISION
 WORKDIR /go/src/kube-router
-RUN git -C .. -c advice.detachedHead=false clone --revision "$KUBE_ROUTER_REVISION" https://github.com/cloudnativelabs/kube-router.git
+RUN --mount=source=patches/kube-router,target=/run/patches,ro \
+  git -C .. -c advice.detachedHead=false clone --revision "$KUBE_ROUTER_REVISION" https://github.com/cloudnativelabs/kube-router.git \
+  && git apply /run/patches/*.patch
 RUN go mod download
 
 ARG KUBE_ROUTER_VERSION TARGETARCH
@@ -43,7 +46,7 @@ RUN --mount=type=cache,id=kube-router-gocache-$TARGETARCH,target=/root/.cache/go
   --network=none \
   BUILD_DATE=$(git log -1 --date=format:%Y-%m-%dT%H:%M:%S%z --format=%cd) \
   && GOARCH="$TARGETARCH" CGO_ENABLED=0 go build -ldflags "-s -w -X github.com/cloudnativelabs/kube-router/v2/pkg/version.Version=$KUBE_ROUTER_VERSION -X github.com/cloudnativelabs/kube-router/v2/pkg/version.BuildDate=$BUILD_DATE" \
-    -trimpath -buildvcs=false ./cmd/kube-router
+    -mod=readonly -trimpath -buildvcs=false ./cmd/kube-router
 
 
 FROM build-base AS build-iptables-wrappers
