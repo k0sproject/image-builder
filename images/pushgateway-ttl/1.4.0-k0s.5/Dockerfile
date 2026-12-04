@@ -1,26 +1,62 @@
-FROM docker.io/library/golang:1.26.10-alpine3.23 AS builder
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 k0s authors
 
-RUN apk add git make curl
+ARG \
+  VERSION=1.4.0 \
+  REVISION=b28bd0363ed3112fc0c1d39813cdc1c1d335bdf1 \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
 
-RUN git clone -b v1.4.0 https://github.com/dinumathai/pushgateway.git
+FROM --platform=$BUILDPLATFORM $BUILDER_IMAGE AS build-base
+ENV GOTOOLCHAIN=local GOTELEMETRY=off
+WORKDIR /go/src/pushgateway
 
-WORKDIR pushgateway
 
-ADD patches/*.patch .
+FROM build-base AS sources
+ARG REVISION
+RUN apk add --no-cache git
+RUN --mount=source=patches,target=/run/patches,ro \
+  git -C .. -c advice.detachedHead=false clone --revision $REVISION --depth 1 https://github.com/dinumathai/pushgateway.git \
+  && git apply /run/patches/*.patch \
+  && go mod vendor
 
-# Apply patches, mainly to update Go dependencies
-RUN for patch in *.patch; do \
-        echo "Applying $patch"; \
-        git apply "$patch"; \
-    done
 
-RUN go mod tidy && go mod vendor && \
-    make common-build PROMU_VERSION=0.18.0
+FROM build-base AS build
+ARG TARGETARCH VERSION REVISION SOURCE_DATE_EPOCH
+RUN --mount=from=sources,source=/go/src/pushgateway,target=/go/src/pushgateway,ro \
+  --mount=type=cache,id=pushgateway-go-cache-$TARGETARCH,target=/root/.cache/go-build \
+  --mount=type=tmpfs,target=/tmp \
+  --network=none \
+  CGO_ENABLED=0 \
+  GOARCH=$TARGETARCH \
+  go build -trimpath -buildvcs=false \
+    # https://github.com/dinumathai/pushgateway/blob/v1.4.0/.promu.yml#L9-L14
+    -ldflags="-s -w \
+      -X github.com/prometheus/common/version.Version=$VERSION \
+      -X github.com/prometheus/common/version.Revision=$REVISION \
+      -X github.com/prometheus/common/version.Branch=HEAD \
+      -X github.com/prometheus/common/version.BuildUser=pushgateway-ttl@image-builder.k0sproject.io \
+      -X github.com/prometheus/common/version.BuildDate=$(date -u -d @$SOURCE_DATE_EPOCH +%Y%m%d-%H:%M:%S)" \
+    -o /pushgateway
+
+
+FROM build-base AS baselayout
+RUN install -d -m 1777 /opt/stage/tmp \
+  && install -d -m 0700 /opt/stage/root
+COPY files/rootfs/ /opt/stage/
+
 
 FROM scratch
+ARG VERSION
+LABEL org.opencontainers.image.title="Pushgateway with TTL for k0s" \
+  org.opencontainers.image.vendor=k0sproject \
+  org.opencontainers.image.source=https://github.com/k0sproject/image-builder \
+  org.opencontainers.image.licenses=Apache-2.0 \
+  org.opencontainers.image.url=https://github.com/dinumathai/pushgateway \
+  org.opencontainers.image.version="$VERSION"
 
-COPY --from=builder /go/pushgateway/pushgateway /bin/pushgateway
+COPY --from=baselayout /opt/stage/ /
+COPY --from=build /pushgateway /bin/pushgateway
+USER 65534:65534
 
-USER 65534
-
-ENTRYPOINT [ "/bin/pushgateway" ]
+EXPOSE 9091
+ENTRYPOINT ["/bin/pushgateway"]
