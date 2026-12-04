@@ -125,7 +125,8 @@ FROM $ALPINE_IMAGE
 LABEL org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.source="https://github.com/cloudnativelabs/kube-router"
 RUN apk add --no-interactive --no-cache \
-    apk-tools=3.0.11-r0 libapk=3.0.11-r0 libcrypto3=3.5.9-r2 libssl3=3.5.9-r2 zlib=1.4-r0 \
+    apk-tools=3.0.11-r0 busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 libapk=3.0.11-r0 \
+    libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 ssl_client=1.37.0-r32 zlib=1.4-r0 \
     iproute2 \
     ipvsadm \
     conntrack-tools \
