@@ -4,13 +4,13 @@ ARG \
   VERSION=3.31.7 \
   HASH=bd485c80f8bfec1428f3d8a94dae6e52d4c44412f95aaf8d140433fa1f6850a7 \
   GIT_REVISION=94bd1d5b0e04459d4d1c83653e0335a9201248b8 \
-  IPSET_VERSION=7.23 \
-  IPSET_HASH=5a43c790abf157a55db5a9a22cb5f28a225f5c7969beda81566a2259aa82c9d852979eb805b11b4347f47c6a0c2cc4de6f14e4733bee5b562844422a45fb9dab \
+  IPSET_VERSION=7.24 \
+  IPSET_HASH=18ccb49bd38083f0556b11e1d17f43791c52a2b094c9a500b6f770796b17e8e70c3860a628eac2252eb672b1fc9de734d3a0e0823d61dd9be7b4188adc6dd214 \
   # https://github.com/projectcalico/calico/blob/v3.31.7/metadata.mk#L45
   BIRD_COMMIT=9111ec3c3ff3e769727a5940d3d829a0be8b5201 \
   BIRD_HASH=5aaf11e2f0ba3c44cdf27746c0b5da631befd67636579ff5e2ac65b144bee0b3 \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.3 \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.3-alpine3.24 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.24.4 \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24 \
   IPTABLES_VERSION=1.8.11 \
   # https://github.com/projectcalico/calico/blob/v3.31.7/metadata.mk#L75-L76
   NFTABLES_VERSION=1.1.1 \
@@ -195,7 +195,12 @@ LABEL org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.source="https://github.com/projectcalico/calico"
 ARG TARGETARCH
 
-RUN apk add --no-cache bash iputils iproute2 conntrack-tools runit ca-certificates
+# Pinned upgrades for the packages on which the base image lags behind its
+# package repository. Drop each one once the base image ships that version.
+RUN apk add --no-cache \
+  apk-tools=3.0.11-r0 libapk=3.0.11-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 zlib=1.4-r0 \
+  busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
+  bash iputils iproute2 conntrack-tools runit ca-certificates
 
 # Copy the calico-node binary from the builder image
 COPY --from=builder /go/src/calico/calico-node /usr/bin/calico-node

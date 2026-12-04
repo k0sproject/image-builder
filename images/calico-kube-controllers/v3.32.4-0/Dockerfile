@@ -1,11 +1,11 @@
-# https://github.com/projectcalico/calico/blob/v3.32.2/kube-controllers/Dockerfile
+# https://github.com/projectcalico/calico/blob/v3.32.4/kube-controllers/Dockerfile
 
 ARG \
-  VERSION=3.32.2 \
-  HASH=4f5e90d613347a0024e6f2fea201ae2c576a0c9bba5296df1a10ce93de1f939e \
-  GIT_REVISION=db255c554b929afd73552fd3ac81d691107a1607
+  VERSION=3.32.4 \
+  HASH=0acdf87029d582c00083e5822f26f1de16e8b5c6917f02ff8f34df5367d321a9 \
+  GIT_REVISION=edf78704a2c852da907d38bca19de94e5b69893a
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.3-alpine3.24 AS builder
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine3.24 AS builder
 RUN apk add --no-cache git
 
 ARG VERSION HASH
@@ -33,8 +33,8 @@ RUN --mount=type=cache,id=calico-gocache-$TARGETARCH,target=/root/.cache/go-buil
   && LDFLAGS='-s -w' \
   && LDFLAGS="$LDFLAGS -X main.VERSION=v$VERSION" \
   && LDFLAGS="$LDFLAGS -X github.com/projectcalico/calico/pkg/buildinfo.Version=v$VERSION" \
-  && `# https://github.com/projectcalico/calico/blob/v3.32.2/lib.Makefile#L229` \
-  && `# https://github.com/projectcalico/calico/blob/v3.32.2/lib.Makefile#L237-L238` \
+  && `# https://github.com/projectcalico/calico/blob/v3.32.4/lib.Makefile#L229` \
+  && `# https://github.com/projectcalico/calico/blob/v3.32.4/lib.Makefile#L237-L238` \
   && LDFLAGS="$LDFLAGS -X github.com/projectcalico/calico/pkg/buildinfo.BuildDate=$(date -u -d @$SOURCE_DATE_EPOCH +'%FT%T%z')" \
   && LDFLAGS="$LDFLAGS -X github.com/projectcalico/calico/pkg/buildinfo.GitRevision=$GIT_REVISION" \
   && go build \

@@ -1,19 +1,19 @@
-# https://github.com/projectcalico/calico/blob/v3.32.2/node/Dockerfile
+# https://github.com/projectcalico/calico/blob/v3.32.4/node/Dockerfile
 
 ARG \
-  VERSION=3.32.2 \
-  HASH=4f5e90d613347a0024e6f2fea201ae2c576a0c9bba5296df1a10ce93de1f939e \
-  GIT_REVISION=db255c554b929afd73552fd3ac81d691107a1607 \
-  IPSET_VERSION=7.23 \
-  IPSET_HASH=5a43c790abf157a55db5a9a22cb5f28a225f5c7969beda81566a2259aa82c9d852979eb805b11b4347f47c6a0c2cc4de6f14e4733bee5b562844422a45fb9dab \
-  # https://github.com/projectcalico/calico/blob/v3.32.2/metadata.mk#L42-43
+  VERSION=3.32.4 \
+  HASH=0acdf87029d582c00083e5822f26f1de16e8b5c6917f02ff8f34df5367d321a9 \
+  GIT_REVISION=edf78704a2c852da907d38bca19de94e5b69893a \
+  IPSET_VERSION=7.24 \
+  IPSET_HASH=18ccb49bd38083f0556b11e1d17f43791c52a2b094c9a500b6f770796b17e8e70c3860a628eac2252eb672b1fc9de734d3a0e0823d61dd9be7b4188adc6dd214 \
+  # https://github.com/projectcalico/calico/blob/v3.32.4/metadata.mk#L42-43
   BIRD_COMMIT=9111ec3c3ff3e769727a5940d3d829a0be8b5201 \
   BIRD_HASH=5aaf11e2f0ba3c44cdf27746c0b5da631befd67636579ff5e2ac65b144bee0b3 \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.3 \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.3-alpine3.24 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.24.4 \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24 \
   IPTABLES_VERSION=1.8.13 \
   IPTABLES_HASH=1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99 \
-  # https://github.com/projectcalico/calico/blob/v3.32.2/metadata.mk#L73-L74
+  # https://github.com/projectcalico/calico/blob/v3.32.4/metadata.mk#L73-L74
   NFTABLES_VERSION=1.1.1 \
   NFTABLES_HASH=6358830f3a64f31e39b0ad421d7dadcd240b72343ded48d8ef13b8faf204865a
 
@@ -44,7 +44,7 @@ RUN --mount=type=cache,id=calico-gocache-$TARGETARCH,target=/root/.cache/go-buil
   && export CGO_ENABLED=0 \
   && LDFLAGS='-s -w' \
   && LDFLAGS="$LDFLAGS -X github.com/projectcalico/calico/pkg/buildinfo.Version=v$VERSION" \
-  # https://github.com/projectcalico/calico/blob/v3.32.2/lib.Makefile#L229-L233
+  # https://github.com/projectcalico/calico/blob/v3.32.4/lib.Makefile#L229-L233
   && LDFLAGS="$LDFLAGS -X github.com/projectcalico/calico/pkg/buildinfo.BuildDate=$(date -u -d @$SOURCE_DATE_EPOCH +'%FT%T%z')" \
   && LDFLAGS="$LDFLAGS -X github.com/projectcalico/calico/pkg/buildinfo.GitRevision=$GIT_REVISION" \
   && go build \
@@ -157,7 +157,7 @@ RUN --mount=from=nftables-sources,source=/nftables,target=/run/stage/nftables,ro
   set -euo pipefail \
   && cp -a /run/stage/nftables / \
   && cd /nftables \
-  # https://github.com/projectcalico/calico/blob/v3.32.2/hack/rpms/nftables/nftables.spec#L45
+  # https://github.com/projectcalico/calico/blob/v3.32.4/hack/rpms/nftables/nftables.spec#L45
   && ./configure --disable-man-doc --with-json --without-cli --enable-static --disable-shared \
   && make -j$(nproc) LDFLAGS=-all-static \
   && strip src/nft \
@@ -168,15 +168,14 @@ RUN --mount=from=nftables-sources,source=/nftables,target=/run/stage/nftables,ro
 FROM --platform=$BUILDPLATFORM $BUILDER_IMAGE AS iptables-wrapper
 RUN apk add --no-cache patch make
 
-ARG IPTABLES_WRAPPER_VERSION=06cad2ec6cb5ed0945b383fb185424c0a67f55eb
-ARG IPTABLES_WRAPPER_HASH=fde9ccd22b337fd297180cd21938c0a82030187fc29aabb6800472295d62752a
+ARG IPTABLES_WRAPPER_VERSION=2deed57c5147181fb072cbe684121438cd1b4b8e
+ARG IPTABLES_WRAPPER_HASH=151eb85bd67c622560c2183da3d5f39cd37808037c7fefd8ad135de9b05d3dd0
 
 WORKDIR /go/src/iptables-wrapper
 RUN --mount=type=tmpfs,target=/tmp \
   wget -qO /tmp/sources.tar.gz https://github.com/kubernetes-sigs/iptables-wrappers/archive/$IPTABLES_WRAPPER_VERSION.tar.gz \
   && { echo $IPTABLES_WRAPPER_HASH /tmp/sources.tar.gz | sha256sum -c -; } \
   && tar xf /tmp/sources.tar.gz --strip-components=1
-RUN go mod download
 
 ARG TARGETARCH
 RUN --mount=source=files,target=/run/stage/files,ro \
@@ -194,7 +193,10 @@ LABEL org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.source="https://github.com/projectcalico/calico"
 ARG TARGETARCH
 
-RUN apk add --no-cache bash iputils iproute2 conntrack-tools runit ca-certificates
+RUN apk add --no-cache \
+  apk-tools=3.0.11-r0 libapk=3.0.11-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 zlib=1.4-r0 \
+  busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
+  bash iputils iproute2 conntrack-tools runit ca-certificates
 
 # Copy the calico-node binary from the builder image
 COPY --from=builder /go/src/calico/calico-node /usr/bin/calico-node
@@ -221,8 +223,8 @@ COPY --from=iptables \
   /usr/local/sbin/ip6tables* \
   /sbin/
 RUN --mount=from=iptables-wrapper,source=/go/src/iptables-wrapper,target=/run/stage/iptables-wrapper,ro \
-  cp -a /run/stage/iptables-wrapper/iptables-wrapper-installer.sh /run/stage/iptables-wrapper/iptables-wrapper / \
-  && /iptables-wrapper-installer.sh
+  cp -a /run/stage/iptables-wrapper/iptables-wrapper /sbin/iptables-wrapper \
+  && /sbin/iptables-wrapper install
 
 COPY --from=nftables /dist/nft /usr/sbin/nft
 

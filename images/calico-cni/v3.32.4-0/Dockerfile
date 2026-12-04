@@ -1,22 +1,21 @@
-# https://github.com/projectcalico/calico/blob/v3.32.2/cni-plugin/Dockerfile
+# https://github.com/projectcalico/calico/blob/v3.32.4/cni-plugin/Dockerfile
 
 ARG \
-  VERSION=3.32.2 \
-  HASH=4f5e90d613347a0024e6f2fea201ae2c576a0c9bba5296df1a10ce93de1f939e \
-  # https://github.com/projectcalico/calico/blob/v3.32.2/metadata.mk#L59-L62
-  # Calico has FLANNEL_VERSION=main branch and CNI_VERSION=master.
-  # v3.32.2 was released 2026-08-30: https://github.com/projectcalico/calico/releases/tag/v3.32.2
+  VERSION=3.32.4 \
+  HASH=0acdf87029d582c00083e5822f26f1de16e8b5c6917f02ff8f34df5367d321a9 \
+  # https://github.com/projectcalico/calico/blob/v3.32.4/metadata.mk#L59-L62
+  # Calico has FLANNEL_VERSION=main.
+  # v3.32.4 was released 2026-11-11: https://github.com/projectcalico/calico/releases/tag/v3.32.4
   #
-  # https://github.com/projectcalico/calico/blob/v3.32.2/cni-plugin/Makefile#L178
-  # https://github.com/projectcalico/flannel-cni-plugin/commits/main/?since=2024-09-12&until=2026-08-30
+  # https://github.com/projectcalico/calico/blob/v3.32.4/cni-plugin/Makefile#L178
+  # https://github.com/projectcalico/flannel-cni-plugin/commits/main/?since=2024-09-12&until=2026-11-11
   FLANNEL_VERSION=5a977558e9fbbf93ff7ba927847fbca194e02416 \
   #
-  # https://github.com/projectcalico/calico/blob/v3.32.2/cni-plugin/Makefile#L157-L158
-  # https://github.com/projectcalico/containernetworking-plugins/commits/master/?since=2025-01-27&until=2026-08-30
-  CNI_PLUGINS_VERSION=9ffe547cb3b66f80dd32a00fc69a6d0082b55321 \
-  CNI_PLUGINS_HASH=97162c06333ba91c1d4ab8085ed4be09a81a45216c594eb3011332c953a501ba
+  # https://github.com/projectcalico/calico/blob/v3.32.4/metadata.mk#L61
+  CNI_PLUGINS_VERSION=268232e54c89bae2bf2b1548e03ff183a7a6f9e9 \
+  CNI_PLUGINS_HASH=5d2b4e4fe60fecb19a4163b7471fb1cebb614bfafad9b50dc861a33deb05727f
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.3-alpine3.24 AS build-base
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine3.24 AS build-base
 RUN apk add --no-cache git
 
 
@@ -68,11 +67,12 @@ ARG CNI_PLUGINS_VERSION CNI_PLUGINS_HASH
 WORKDIR /go/src/cni-plugins
 RUN --mount=source=patches/cni-plugins,target=/run/patches,ro \
   --mount=type=tmpfs,target=/tmp \
-  wget -qO /tmp/sources.tar.gz https://github.com/projectcalico/containernetworking-plugins/archive/$CNI_PLUGINS_VERSION.tar.gz \
+# https://github.com/projectcalico/calico/blob/v3.32.4/cni-plugin/Makefile#L157
+  wget -qO /tmp/sources.tar.gz https://github.com/containernetworking/plugins/archive/$CNI_PLUGINS_VERSION.tar.gz \
   && { echo $CNI_PLUGINS_HASH /tmp/sources.tar.gz | sha256sum -c -; } \
   && tar xf /tmp/sources.tar.gz --strip-components=1 \
   && git apply /run/patches/*.patch
-# The fork vendors its dependencies, so re-vendor after patching go.mod.
+# The plugins vendor their dependencies, so re-vendor after patching go.mod.
 RUN go mod vendor
 
 ARG TARGETARCH
