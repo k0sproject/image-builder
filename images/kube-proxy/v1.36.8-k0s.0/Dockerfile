@@ -1,8 +1,8 @@
-ARG BUILDER_IMAGE=docker.io/library/golang:1.26.11-alpine3.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+ARG BUILDER_IMAGE=docker.io/library/golang:1.26.12-alpine3.24@sha256:f473c015711368d851c672cbbffac9492ca04923772cac4ca142e41a1c18f183
 
 # https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.36.md#source-code
-ARG VERSION=1.36.7
-ARG HASH=819153823b5aba9a5090a9e8b6b147f2b27f0363883ed083ae4ed861d4a9b9a6a391b525b3ed95188aa50a07f04ba9d719f0c9b65ea0a922be88bd1342e27e71
+ARG VERSION=1.36.8
+ARG HASH=154d3013d3ba806101e9612630c0308a213bfca4dd58b1116ca2835ca4970d9294844a8aa8cb4ef4578433b3e3e04172ad3255ec6939259c489b88fcf0a78eab
 
 ARG IPTABLES_WRAPPER_VERSION=c6b9b2d4ee8701f3d476768ab8732d1b85ec7fef
 ARG IPTABLES_WRAPPER_HASH=bd35d22da90a317ec9b91a04c56831916b04d80e9b6318f5440df045d99fcba6
@@ -23,6 +23,7 @@ RUN --mount=source=files,target=/run/stage/files,ro \
   && { printf '%s */tmp/sources.tar.gz' "$HASH" | sha512sum -c -; } \
   && tar xf /tmp/sources.tar.gz \
   && patch -p0 </run/stage/files/riscv64.patch \
+  && patch -p1 </run/stage/files/k8s-pr-144619.patch \
   && patch -p0 </run/stage/files/go-mod-deps.patch \
   && cp go.work.sum /tmp/go.work.sum \
   && go work vendor \

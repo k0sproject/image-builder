@@ -1,15 +1,20 @@
-ARG BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+ARG BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.24@sha256:b06f2e2c1335c73a9a528db388690cf5190e2d93d1352bfe962ddd2cfc21b968
 
 # https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.37.md#source-code
-ARG VERSION=1.37.3
-ARG HASH=6675e487bdc83a4a898ddfbb78a44994c420bf0f8dd3ccc6bdd8b20c17d83d6599aa10a2c848f376b1fec13e759268080c21d7273eaf786f943fc3e5b01c16f9
+ARG VERSION=1.37.4
+ARG HASH=6e8ca6db6c137ce50d6810314a88f5dfbd47c0a9528af163832697f8bc0eba3d2b1ff9cc093c3a1af7c3834a987eecd9e6842a9e412e468dbb16017bb1bd9c51
 
 ARG IPTABLES_WRAPPER_VERSION=2deed57c5147181fb072cbe684121438cd1b4b8e
 ARG IPTABLES_WRAPPER_HASH=151eb85bd67c622560c2183da3d5f39cd37808037c7fefd8ad135de9b05d3dd0
 
 
 FROM --platform=$BUILDPLATFORM $BUILDER_IMAGE AS build-base
-ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOTELEMETRY=off
+# Upstream builds Kubernetes 1.37 with Go 1.26. As of Go 1.27, encoding/json is
+# backed by the new encoding/json/v2 implementation, which upstream doesn't test
+# this release line with. Opt out and keep the v1 implementation.
+# https://github.com/kubernetes/kubernetes/blob/v1.37.4/.go-version
+# https://go.dev/doc/go1.27#jsonv2
+ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOTELEMETRY=off GOEXPERIMENT=nojsonv2
 RUN apk add --no-interactive --no-cache patch make bash rsync
 
 
@@ -22,7 +27,12 @@ RUN --mount=source=files,target=/run/stage/files,ro \
   && wget -qO /tmp/sources.tar.gz https://dl.k8s.io/v$VERSION/kubernetes-src.tar.gz \
   && { echo $HASH /tmp/sources.tar.gz | sha512sum -c -; } \
   && tar xf /tmp/sources.tar.gz \
-  && patch -p0 </run/stage/files/riscv64.patch
+  && patch -p0 </run/stage/files/riscv64.patch \
+  && patch -p1 </run/stage/files/k8s-pr-144552.patch \
+  && patch -p0 </run/stage/files/go-mod-deps.patch \
+  && cp go.work.sum /tmp/go.work.sum \
+  && go work vendor \
+  && cmp /tmp/go.work.sum go.work.sum
 
 ARG TARGETARCH
 RUN --mount=type=cache,id=kube-proxy-go-cache-$TARGETARCH,target=/run/build/go-cache \

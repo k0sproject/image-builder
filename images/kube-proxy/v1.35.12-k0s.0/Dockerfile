@@ -1,4 +1,4 @@
-ARG BUILDER_IMAGE=docker.io/library/golang:1.26.11-alpine3.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+ARG BUILDER_IMAGE=docker.io/library/golang:1.26.12-alpine3.24@sha256:f473c015711368d851c672cbbffac9492ca04923772cac4ca142e41a1c18f183
 
 FROM --platform=$BUILDPLATFORM $BUILDER_IMAGE AS build-base
 
@@ -7,8 +7,8 @@ RUN apk add --no-interactive --no-cache patch make bash rsync
 FROM build-base AS kube-proxy
 
 # https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.35.md#source-code
-ARG K8S_VERSION=1.35.11
-ARG K8S_HASH=c1dc2e9d12f55d09c3a5ec9b182588a3961d403425987749c249bb89817c3c00ba489ef87ace1fc4c86562dcd3155b65bcbc0b448d1d1e770c8a040a6bca78f4
+ARG K8S_VERSION=1.35.12
+ARG K8S_HASH=5caa69f127399829a32e61583e88e410aec8e76b78e4727da5ee1ec236a2a7e6d23e2e63cce8d55bdacda61b4a5cdf27ff9ffe8fc6c402cabb1f03b0326c51af
 
 RUN set -euo pipefail \
   && wget -q "https://dl.k8s.io/v${K8S_VERSION}/kubernetes-src.tar.gz" \
@@ -24,6 +24,7 @@ RUN --mount=source=files,target=/run/stage/files,ro \
   --mount=type=cache,id=kube-proxy-go-cache-$TARGETARCH,target=/run/stage/kube-proxy-go-cache \
   set -euo pipefail \
   && { [ "$TARGETARCH" != riscv64 ] || patch -d /go/kubernetes -p0 </run/stage/files/riscv64.patch; } \
+  && patch -d /go/kubernetes -p1 </run/stage/files/k8s-pr-144620.patch \
   && patch -d /go/kubernetes -p0 </run/stage/files/go-mod-deps.patch \
   && cp /go/kubernetes/go.work.sum /tmp/go.work.sum \
   && du -sh /run/stage/kube-proxy-go-cache \
