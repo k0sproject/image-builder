@@ -15,7 +15,7 @@ ARG \
   CNI_PLUGINS_VERSION=268232e54c89bae2bf2b1548e03ff183a7a6f9e9 \
   CNI_PLUGINS_HASH=5d2b4e4fe60fecb19a4163b7471fb1cebb614bfafad9b50dc861a33deb05727f
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine3.24 AS build-base
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d AS build-base
 RUN apk add --no-cache git
 
 

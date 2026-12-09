@@ -9,8 +9,8 @@ ARG \
   # https://github.com/projectcalico/calico/blob/v3.31.7/metadata.mk#L45
   BIRD_COMMIT=9111ec3c3ff3e769727a5940d3d829a0be8b5201 \
   BIRD_HASH=5aaf11e2f0ba3c44cdf27746c0b5da631befd67636579ff5e2ac65b144bee0b3 \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.4 \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   IPTABLES_VERSION=1.8.11 \
   # https://github.com/projectcalico/calico/blob/v3.31.7/metadata.mk#L75-L76
   NFTABLES_VERSION=1.1.1 \
@@ -195,12 +195,7 @@ LABEL org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.source="https://github.com/projectcalico/calico"
 ARG TARGETARCH
 
-# Pinned upgrades for the packages on which the base image lags behind its
-# package repository. Drop each one once the base image ships that version.
-RUN apk add --no-cache \
-  apk-tools=3.0.11-r0 libapk=3.0.11-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 zlib=1.4-r0 \
-  busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
-  bash iputils iproute2 conntrack-tools runit ca-certificates
+RUN apk add --no-cache bash iputils iproute2 conntrack-tools runit ca-certificates
 
 # Copy the calico-node binary from the builder image
 COPY --from=builder /go/src/calico/calico-node /usr/bin/calico-node

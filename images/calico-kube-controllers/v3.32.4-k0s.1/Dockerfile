@@ -5,7 +5,7 @@ ARG \
   HASH=0acdf87029d582c00083e5822f26f1de16e8b5c6917f02ff8f34df5367d321a9 \
   GIT_REVISION=edf78704a2c852da907d38bca19de94e5b69893a
 
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.4-alpine3.24 AS builder
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d AS builder
 RUN apk add --no-cache git
 
 ARG VERSION HASH
