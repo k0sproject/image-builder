@@ -3,8 +3,8 @@ ARG \
   KUBE_ROUTER_REVISION=bcb6c7afa7d4e1e2efa0120da887b34a54fceac9 \
   # https://github.com/cloudnativelabs/kube-router/blob/v2.11.2/Makefile#L40 (v4.8.0)
   GOBGP_REVISION=10495227d00666041c98244088b73fa80a59f86c \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   IPTABLES_VERSION=1.8.13 \
   IPTABLES_HASH=1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99 \
   # https://github.com/kubernetes-sigs/iptables-wrappers/releases/tag/iptables-wrapper-v4

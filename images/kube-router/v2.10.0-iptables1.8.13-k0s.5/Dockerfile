@@ -3,8 +3,8 @@ ARG \
   KUBE_ROUTER_REVISION=50354a16b0179c3d72098a55b9cd966b6c9bfad4 \
   # https://github.com/cloudnativelabs/kube-router/blob/v2.10.0/Makefile#L40 (v4.5.0)
   GOBGP_REVISION=5f191066a78e2c1e929c54b5b75fe2c683c166e4 \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   IPTABLES_VERSION=1.8.13 \
   IPTABLES_HASH=1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99 \
   IPTABLES_WRAPPER_VERSION=06cad2ec6cb5ed0945b383fb185424c0a67f55eb \
@@ -125,8 +125,6 @@ FROM $ALPINE_IMAGE
 LABEL org.opencontainers.image.licenses="Apache-2.0" \
   org.opencontainers.image.source="https://github.com/cloudnativelabs/kube-router"
 RUN apk add --no-interactive --no-cache \
-  apk-tools=3.0.11-r0 busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 libapk=3.0.11-r0 \
-  libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 ssl_client=1.37.0-r32 zlib=1.4-r0 \
   iproute2 \
   ipvsadm \
   conntrack-tools \

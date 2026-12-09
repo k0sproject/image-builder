@@ -1,10 +1,10 @@
 ARG \
-  KUBE_ROUTER_VERSION=v2.12.0 \
-  KUBE_ROUTER_REVISION=6e325beb97be4c653d9a79b04c45c02ed44d84d9 \
-  # https://github.com/cloudnativelabs/kube-router/blob/v2.12.0/Makefile#L43 (v4.10.0)
+  KUBE_ROUTER_VERSION=v2.12.1 \
+  KUBE_ROUTER_REVISION=b354adc9db41de9b88c79444c6823fa0168fd562 \
+  # https://github.com/cloudnativelabs/kube-router/blob/v2.12.1/Makefile#L43 (v4.10.0)
   GOBGP_REVISION=da824d99912e02124b53741245ee4186c381adcc \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   IPTABLES_VERSION=1.8.13 \
   IPTABLES_HASH=1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99 \
   # https://github.com/kubernetes-sigs/iptables-wrappers/releases/tag/iptables-wrapper-v4
@@ -36,7 +36,9 @@ FROM build-base AS build-kube-router
 
 ARG KUBE_ROUTER_REVISION
 WORKDIR /go/src/kube-router
-RUN git -C .. -c advice.detachedHead=false clone --revision "$KUBE_ROUTER_REVISION" https://github.com/cloudnativelabs/kube-router.git
+RUN --mount=source=patches/kube-router,target=/run/patches,ro \
+  git -C .. -c advice.detachedHead=false clone --revision "$KUBE_ROUTER_REVISION" https://github.com/cloudnativelabs/kube-router.git \
+  && git apply /run/patches/*.patch
 RUN go mod download
 
 ARG KUBE_ROUTER_VERSION TARGETARCH
