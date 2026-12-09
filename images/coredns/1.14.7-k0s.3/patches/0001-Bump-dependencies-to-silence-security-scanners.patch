@@ -1,14 +1,15 @@
-From a5b0ddf319ee7830ceda18eed208d3f4fcf393c7 Mon Sep 17 00:00:00 2001
+From d9427f6b8d26cc78c453a6e9bb9d69a7b438c2b0 Mon Sep 17 00:00:00 2001
 From: Tom Wieczorek <twieczorek@mirantis.com>
 Date: Tue, 1 Dec 2026 09:26:09 +0000
 Subject: [PATCH] Bump dependencies to silence security scanners
 
-* golang.org/x/crypto 0.59.0 for CVE-2026-56855, CVE-2026-78662 and
-  GO-2026-5932
+* golang.org/x/crypto 0.60.0 for CVE-2026-56855, CVE-2026-78662 and
+  GO-2026-5932. Version 0.59.0 would suffice for that, but x/net
+  depends on 0.60.0.
 * golang.org/x/mod 0.42.0 for CVE-2026-56864 and CVE-2026-56865
-* golang.org/x/net 0.62.0 for CVE-2026-78659, CVE-2026-78660,
-  CVE-2026-78661, CVE-2026-78663, CVE-2026-78669, CVE-2026-97032 and
-  CVE-2026-97045
+* golang.org/x/net 0.64.0 for CVE-2026-78659, CVE-2026-78660,
+  CVE-2026-78661, CVE-2026-78663, CVE-2026-78669, CVE-2026-97032,
+  CVE-2026-97044, CVE-2026-97045 and CVE-2026-97047
 * google.golang.org/grpc 1.83.2 for CVE-2026-84303, CVE-2026-84304 and
   CVE-2026-84445
 * go.opentelemetry.io/otel 1.47.0 for CVE-2026-128085
@@ -20,7 +21,7 @@ Signed-off-by: Tom Wieczorek <twieczorek@mirantis.com>
  2 files changed, 48 insertions(+), 43 deletions(-)
 
 diff --git a/go.mod b/go.mod
-index 893857f..18f290e 100644
+index 893857f..cc68a6b 100644
 --- a/go.mod
 +++ b/go.mod
 @@ -2,7 +2,7 @@ module github.com/coredns/coredns
@@ -43,7 +44,7 @@ index 893857f..18f290e 100644
  	go.uber.org/automaxprocs v1.6.0
 -	golang.org/x/crypto v0.54.0
 -	golang.org/x/sys v0.47.0
-+	golang.org/x/crypto v0.59.0
++	golang.org/x/crypto v0.60.0
 +	golang.org/x/sys v0.50.0
  	google.golang.org/api v0.292.0
 -	google.golang.org/grpc v1.83.0
@@ -56,7 +57,7 @@ index 893857f..18f290e 100644
  	github.com/prometheus/exporter-toolkit v0.17.1
  	go.uber.org/zap v1.28.0
 -	golang.org/x/net v0.57.0
-+	golang.org/x/net v0.62.0
++	golang.org/x/net v0.64.0
  )
  
  require (
@@ -95,7 +96,7 @@ index 893857f..18f290e 100644
  	google.golang.org/genproto/googleapis/api v0.0.0-20260630182238-925bb5da69e7 // indirect
  	google.golang.org/genproto/googleapis/rpc v0.0.0-20260803160001-6ac0973c030d // indirect
 diff --git a/go.sum b/go.sum
-index 79ec2ce..9b41c9d 100644
+index 79ec2ce..de39ee2 100644
 --- a/go.sum
 +++ b/go.sum
 @@ -382,8 +382,9 @@ github.com/spf13/pflag v1.0.10/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3A
@@ -161,8 +162,8 @@ index 79ec2ce..9b41c9d 100644
  golang.org/x/crypto v0.17.0/go.mod h1:gCAAfMLgwOJRpTjQ2zCCt2OcSfYMTeZVSRtQlPC7Nq4=
 -golang.org/x/crypto v0.54.0 h1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw=
 -golang.org/x/crypto v0.54.0/go.mod h1:KWL8ny2AZdGR2cWmzeHrp2azQPGogOv+HeQaVEXC2dk=
-+golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
-+golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
++golang.org/x/crypto v0.60.0 h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=
++golang.org/x/crypto v0.60.0/go.mod h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U=
  golang.org/x/exp v0.0.0-20260209203927-2842357ff358 h1:kpfSV7uLwKJbFSEgNhWzGSL47NDSF/5pYYQw1V0ub6c=
  golang.org/x/exp v0.0.0-20260209203927-2842357ff358/go.mod h1:R3t0oliuryB5eenPWl3rrQxwnNM3WTwnsRZZiXLAAW8=
  golang.org/x/mod v0.1.1-0.20191105210325-c90efee705ee/go.mod h1:QqPTAvyqsEbceGzBzNggFXnrqF1CaUcvgkdR5Ot7KZg=
@@ -183,8 +184,8 @@ index 79ec2ce..9b41c9d 100644
  golang.org/x/net v0.10.0/go.mod h1:0qNGK6F8kojg2nk9dLZ2mShWaEBan6FAoqfSigmmuDg=
 -golang.org/x/net v0.57.0 h1:K5+3DljvIuDG9/Jv9rvyMywYNFCQ9RSUY6OOTTkT+tE=
 -golang.org/x/net v0.57.0/go.mod h1:KpXc8iv+r3XplLAG/f7Jsf9RPszJzdR0f58q9vGOuEU=
-+golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
-+golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
++golang.org/x/net v0.64.0 h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM=
++golang.org/x/net v0.64.0/go.mod h1:gOcQcV4PHo2QhD63hJ2d6hB5KrznRWNqYXmFsfIVSWc=
  golang.org/x/oauth2 v0.36.0 h1:peZ/1z27fi9hUOFCAZaHyrpWG5lwe0RJEEEeH0ThlIs=
  golang.org/x/oauth2 v0.36.0/go.mod h1:YDBUJMTkDnJS+A4BP4eZBjCqtokkg1hODuPjwiGPO7Q=
  golang.org/x/sync v0.0.0-20190423024810-112230192c58/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
@@ -253,5 +254,5 @@ index 79ec2ce..9b41c9d 100644
  google.golang.org/protobuf v0.0.0-20200221191635-4d8936d0db64/go.mod h1:kwYJMbMJ01Woi6D6+Kah6886xMZcty6N08ah7+eCXa0=
  google.golang.org/protobuf v0.0.0-20200228230310-ab0ca4ff8a60/go.mod h1:cfTl7dwQJ+fmap5saPgwCLgHXTUD7jkjRqWcaiX5VyM=
 -- 
-2.54.1
+2.56.1
 
