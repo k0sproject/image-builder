@@ -1,12 +1,17 @@
 ARG \
-  VERSION=v0.9.1+k0s.0 \
+  VERSION=v0.9.1+k0s.1 \
   REVISION=550205bb75d8997b3d61d55f3972c302cede0545 \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   DISTROLESS_BASEIMAGE=gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 
 FROM --platform=$BUILDPLATFORM $BUILDER_IMAGE AS build-base
-ENV GOTOOLCHAIN=local GOTELEMETRY=off
+# Go 1.27 backs encoding/json by the new v2 implementation, which corrupts
+# the OpenAPI v2 spec served by metrics-server and breaks the kube-apiserver's
+# OpenAPI aggregation. Opt out and keep the v1 implementation for now.
+# https://github.com/kubernetes-sigs/metrics-server/issues/1868
+# https://go.dev/doc/go1.27#jsonv2
+ENV GOTOOLCHAIN=local GOTELEMETRY=off GOEXPERIMENT=nojsonv2
 WORKDIR /go/src/metrics-server
 
 
