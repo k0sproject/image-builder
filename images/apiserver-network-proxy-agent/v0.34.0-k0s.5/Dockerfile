@@ -4,7 +4,7 @@
 ARG \
   VERSION=0.34.0 \
   HASH=f338b1db93558121252eec01113a9adcf542d2c23d6c63a092cf9d2ae95317ac \
-  BUILDIMAGE=docker.io/library/golang:1.26.11-alpine3.24 \
+  BUILDIMAGE=docker.io/library/golang:1.26.12-alpine3.25@sha256:e48d0fb2a2d1aa6959b08cc4424ac6ec0f166af3812b6beec13b56dfc401c674 \
   DISTROLESS_BASEIMAGE=gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 \
   WINDOWS_VERSION=
 

@@ -4,7 +4,7 @@
 ARG \
   VERSION=0.37.2 \
   HASH=1c78dbf8990e4c49e95e31ba3a382add296a3b5d7b1ed83436b3aa8dbb7db1a0 \
-  BUILDIMAGE=docker.io/library/golang:1.27.4-alpine3.24 \
+  BUILDIMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   DISTROLESS_BASEIMAGE=gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 \
   WINDOWS_VERSION=
 
@@ -14,11 +14,14 @@ WORKDIR /go/src/kubernetes-sigs/apiserver-network-proxy
 
 ARG VERSION HASH
 RUN --mount=type=cache,id=konnectivity-go-modcache,target=/go/pkg/mod \
+  --mount=source=patches,target=/run/patches,ro \
   --mount=type=tmpfs,target=/tmp \
   set -e \
+  && apk add --no-cache patch \
   && wget -qO /tmp/src.tar.gz https://github.com/kubernetes-sigs/apiserver-network-proxy/archive/refs/tags/v$VERSION.tar.gz \
   && { echo $HASH /tmp/src.tar.gz | sha256sum -c -; } || { sha256sum /tmp/src.tar.gz; exit 1; } \
-  && tar xf /tmp/src.tar.gz --strip-components=1
+  && tar xf /tmp/src.tar.gz --strip-components=1 \
+  && for p in /run/patches/*.patch; do patch -p1 <"$p"; done
 RUN go mod download
 
 
