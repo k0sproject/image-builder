@@ -189,7 +189,6 @@ jobs:
   push:
     runs-on: ubuntu-24.04
     needs: [build]
-    continue-on-error: ${{ startsWith(inputs.repository, 'ttl.sh/') }}
     env:
       # Secrets can't be used in step conditions directly.
       REGISTRY_LOGIN: ${{ secrets.registry-username != '' && secrets.registry-password != '' }}
@@ -212,12 +211,16 @@ jobs:
           password: ${{ secrets.registry-password }}
 
       - name: Push image
-        timeout-minutes: 10
         env:
           REPOSITORY: "${{ inputs.repository }}"
           TAG: "${{ inputs.tag }}"
           DIGEST: "${{ needs.build.outputs.digest }}"
-        run: oras cp -r --from-oci-layout -- image.tar@"$DIGEST" "$REPOSITORY:$TAG"
+          TOLERATE_FAILURE: ${{ startsWith(inputs.repository, 'ttl.sh/') }}
+        run: |
+          if ! timeout 10m oras cp -r --from-oci-layout -- image.tar@"$DIGEST" "$REPOSITORY:$TAG"; then
+            [ "$TOLERATE_FAILURE" = true ] || exit 1
+            echo "::warning::Failed to push $REPOSITORY:$TAG, the image is only available as a workflow artifact."
+          fi
 
   scan:
     runs-on: ubuntu-24.04
