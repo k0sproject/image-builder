@@ -1,7 +1,7 @@
 ARG \
-  VERSION=v3.7.20 \
-  REVISION=bec3192cb16fb88406afc322c2d6b0de03b7201e \
-  BUILDER_IMAGE=docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 \
+  VERSION=v3.7.21 \
+  REVISION=0590e9b456bd7ec853773e6460d4ee3ebfb5c7d9 \
+  BUILDER_IMAGE=docker.io/library/golang:1.27.5-alpine3.25@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d \
   DISTROLESS_BASEIMAGE=gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 \
   HPC_BASEIMAGE=mcr.microsoft.com/oss/v2/kubernetes/windows-host-process-containers-base-image:2.0.0@sha256:85d91507422525f89358038d0534e45375b19f360ffadaeb0119f7f86a294773
 
@@ -22,13 +22,13 @@ RUN apk add --no-cache make
 ARG TARGETOS TARGETARCH SOURCE_DATE_EPOCH VERSION
 RUN --mount=type=cache,id=traefik-gocache-$TARGETOS-$TARGETARCH,target=/root/.cache/go-build \
   --network=none \
-  `# https://github.com/traefik/traefik/blob/v3.7.20/Makefile#L59` \
+  `# https://github.com/traefik/traefik/blob/v3.7.21/Makefile#L59` \
   && make --touch generate-webui \
   && make binary \
     GOOS=$TARGETOS \
     GOARCH=$TARGETARCH \
     FLAGS='-mod=readonly -trimpath -buildvcs=false' \
-    `# https://github.com/traefik/traefik/blob/v3.7.20/Makefile#L11` \
+    `# https://github.com/traefik/traefik/blob/v3.7.21/Makefile#L11` \
     DATE=$(date -u -d @$SOURCE_DATE_EPOCH '+%Y-%m-%d_%I:%M:%S%p') \
   && mkdir /out \
   && mv -v dist/$TARGETOS/$TARGETARCH/traefik /out/
