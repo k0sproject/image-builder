@@ -7,8 +7,8 @@
 # scripts need: bash and the busybox userland.
 
 ARG \
-  ETCD_IMAGE=gcr.io/etcd-development/etcd:v3.6.17@sha256:f84fa13db51b1458a5a51d7eb3fa303c179dd28f5d337935418a5bae4a305e5f \
-  ALPINE_IMAGE=docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+  ETCD_IMAGE=gcr.io/etcd-development/etcd:v3.6.18@sha256:476376559da943bafe3b507f7066837a7d8e056bac011e81ccea36b1629055e3 \
+  ALPINE_IMAGE=docker.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 FROM $ETCD_IMAGE AS upstream
 
@@ -34,7 +34,7 @@ LABEL org.opencontainers.image.title="etcd" \
   org.opencontainers.image.source=https://github.com/k0sproject/image-builder \
   org.opencontainers.image.licenses=Apache-2.0 \
   org.opencontainers.image.url=https://github.com/etcd-io/etcd \
-  org.opencontainers.image.version=v3.6.17
+  org.opencontainers.image.version=v3.6.18
 
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
