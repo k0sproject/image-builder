@@ -1,0 +1,37 @@
+From a5a781087e7aa944b2c2438b84d0692a0825a168 Mon Sep 17 00:00:00 2001
+From: chattytak <94992438+chattytak@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 18:23:38 +0900
+Subject: [PATCH] Add --metric.timetolive flag
+
+Delete metrics that have not been pushed for the given duration. The
+implementation is in storage/ttl.go, which is not part of this patch.
+
+Signed-off-by: chattytak <94992438+chattytak@users.noreply.github.com>
+---
+ main.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/main.go b/main.go
+index 0c47d9d..b781f0e 100644
+--- a/main.go
++++ b/main.go
+@@ -67,6 +67,7 @@ func main() {
+ 		externalURL         = app.Flag("web.external-url", "The URL under which the Pushgateway is externally reachable.").Default("").URL()
+ 		routePrefix         = app.Flag("web.route-prefix", "Prefix for the internal routes of web endpoints. Defaults to the path of --web.external-url.").Default("").String()
+ 		enableLifeCycle     = app.Flag("web.enable-lifecycle", "Enable shutdown via HTTP request.").Default("false").Bool()
++		metricTTL           = app.Flag("metric.timetolive", "Delete metrics not pushed for this long. 0 disables expiry.").Default("0s").Duration()
+ 		enableAdminAPI      = app.Flag("web.enable-admin-api", "Enable API endpoints for admin control actions.").Default("false").Bool()
+ 		persistenceFile     = app.Flag("persistence.file", "File to persist metrics. If empty, metrics are only kept in memory.").Default("").String()
+ 		persistenceInterval = app.Flag("persistence.interval", "The minimum interval at which to write out the persistence file.").Default("5m").Duration()
+@@ -181,6 +182,8 @@ func main() {
+ 
+ 	apiv1 := api_v1.New(logger, ms, flags, buildInfo)
+ 
++	go ms.RunExpiry(*metricTTL)
++
+ 	apiPath := "/api"
+ 	if *routePrefix != "/" {
+ 		apiPath = *routePrefix + apiPath
+-- 
+2.47.3
+
